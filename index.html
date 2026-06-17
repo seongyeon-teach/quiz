@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대전 동구 어린이 홍보대사 퀴즈</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Nanum Square Neo or Nanum Gothic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css for cute animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f7fee7; /* 밝고 따뜻한 연두색 배경 */
+        }
+        .kids-title {
+            font-family: 'Nanum Pen Script', cursive;
+        }
+        /* 카드 전면 커스텀 그림자 및 질감 효과 */
+        .glass-card {
+            box-shadow: 0 20px 40px rgba(52, 211, 153, 0.15);
+            backdrop-filter: blur(8px);
+        }
+        /* 터치 반응 및 바운스 효과 */
+        .interactive-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .interactive-btn:active {
+            transform: scale(0.92);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-8 select-none">
+
+    <!-- 메인 컨테이너 -->
+    <div id="quiz-container" class="w-full max-w-4xl bg-white rounded-3xl border-8 border-emerald-400 p-6 md:p-10 relative overflow-hidden flex flex-col justify-between min-h-[600px] glass-card animate__animated animate__fadeIn">
+        
+        <!-- 상단 헤더 (현재 진행 상태 및 타이틀) -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pb-4 border-b-2 border-dashed border-emerald-200">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl">🏅</span>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-emerald-700 tracking-tight">
+                    대전 동구 어린이 홍보대사 퀴즈
+                </h1>
+            </div>
+            <!-- 모둠 표시 태그 -->
+            <div id="group-tag" class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100 text-amber-800 flex items-center gap-2 animate__animated animate__pulse animate__infinite">
+                <span id="group-icon">🍰</span>
+                <span id="group-name">디저트 동구 - 햄스터 모둠</span>
+            </div>
+        </div>
+
+        <!-- 진행바 (Progress Bar) -->
+        <div class="w-full bg-emerald-50 h-4 rounded-full mt-6 overflow-hidden border border-emerald-200">
+            <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full w-0 transition-all duration-500 ease-out"></div>
+        </div>
+        <div class="text-right text-sm font-bold text-emerald-600 mt-1 mr-1" id="progress-text">
+            장소 탐험 1 / 18
+        </div>
+
+        <!-- 중앙 질문 영역 -->
+        <div class="my-8 flex-grow flex flex-col justify-center items-center px-2">
+            <!-- 풍선 배경 안의 질문 -->
+            <div class="bg-emerald-50 rounded-2xl p-6 md:p-8 w-full border-2 border-emerald-100 relative min-h-[160px] flex items-center justify-center shadow-inner">
+                <!-- 인용구 아이콘 백그라운드 -->
+                <span class="absolute top-3 left-4 text-emerald-200 text-4xl opacity-50"><i class="fas fa-quote-left"></i></span>
+                <span class="absolute bottom-3 right-4 text-emerald-200 text-4xl opacity-50"><i class="fas fa-quote-right"></i></span>
+                
+                <h2 id="question" class="text-xl md:text-2xl font-bold text-slate-800 text-center leading-relaxed word-keep-all z-10">
+                    질문을 불러오는 중입니다...
+                </h2>
+            </div>
+        </div>
+
+        <!-- 하단 O / X 선택 버튼 -->
+        <div class="flex justify-center items-center gap-6 md:gap-12 py-4">
+            <!-- O 버튼 -->
+            <button onclick="checkAnswer('O')" class="interactive-btn btn-o w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-3xl bg-gradient-to-b from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-black text-6xl sm:text-7xl shadow-lg shadow-emerald-200 border-b-8 border-emerald-700 flex flex-col items-center justify-center gap-1">
+                <span>O</span>
+                <span class="text-sm sm:text-base font-bold tracking-wider opacity-90">그렇지!</span>
+            </button>
+            
+            <!-- X 버튼 -->
+            <button onclick="checkAnswer('X')" class="interactive-btn btn-x w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-3xl bg-gradient-to-b from-rose-400 to-red-500 hover:from-rose-500 hover:to-red-600 text-white font-black text-6xl sm:text-7xl shadow-lg shadow-rose-200 border-b-8 border-rose-700 flex flex-col items-center justify-center gap-1">
+                <span>X</span>
+                <span class="text-sm sm:text-base font-bold tracking-wider opacity-90">아니야!</span>
+            </button>
+        </div>
+
+        <!-- 피드백 화면 (정답/오답 레이어) -->
+        <div id="feedback-screen" class="hidden absolute inset-0 bg-white/95 z-30 flex-col justify-center items-center p-8 text-center animate__animated animate__fadeIn">
+            <!-- 상단 캐릭터/결과 애니메이션 이모지 -->
+            <div id="feedback-emoji" class="text-8xl mb-6">🎉</div>
+            
+            <h3 id="feedback-title" class="text-3xl md:text-4xl font-extrabold mb-4">정답입니다!</h3>
+            
+            <!-- 친절한 학습 도우미 해설 박스 -->
+            <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6 max-w-lg mb-8 shadow-inner">
+                <p class="text-sm font-bold text-emerald-600 mb-2">💡 미니 백과사전 💡</p>
+                <p id="feedback-desc" class="text-slate-700 font-semibold leading-relaxed text-base md:text-lg">
+                    정답 해설 내용이 들어갑니다.
+                </p>
+            </div>
+
+            <!-- 다음 질문 이동 버튼 -->
+            <button onclick="nextQuestion()" class="interactive-btn bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-lg md:text-xl py-4 px-8 rounded-2xl shadow-lg shadow-emerald-100 flex items-center gap-3">
+                <span id="next-btn-text">다음 장소로 출발!</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- 최종 임명장 결과 화면 -->
+        <div id="result-screen" class="hidden absolute inset-0 bg-white z-40 flex flex-col justify-between p-6 md:p-10 text-center overflow-y-auto">
+            <!-- 리본 장식 데코 -->
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-amber-400 rounded-full opacity-20"></div>
+            <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-emerald-400 rounded-full opacity-20"></div>
+            
+            <div class="flex-grow flex flex-col justify-center items-center max-w-xl mx-auto my-auto py-6">
+                <div class="text-7xl md:text-8xl mb-4 animate__animated animate__bounce animate__infinite">🏆</div>
+                <h2 class="kids-title text-4xl md:text-5xl font-black text-amber-500 mb-2">홍보대사 임명장</h2>
+                <p class="text-emerald-700 font-bold text-lg md:text-xl mb-6">✨ 대전 동구 마스터 달성! ✨</p>
+                
+                <!-- 상장 본문 -->
+                <div class="border-4 double border-amber-300 p-6 rounded-2xl bg-amber-50/50 mb-6 text-slate-800 leading-loose text-base md:text-lg text-left shadow-md">
+                    <p class="text-center font-bold text-xl md:text-2xl text-slate-900 mb-4">🏆 영광의 어린이 홍보대사 🏆</p>
+                    <p class="mb-4">위 어린이는 <strong class="text-emerald-600">누리1반</strong>의 자랑스러운 탐험가로서, 대전 동구의 멋진 명소, 맛있는 음식, 신나는 놀이터 등 총 18곳의 미션을 훌륭하게 완수하였습니다.</p>
+                    <p class="mb-4">이에 대전 동구를 널리 알릴 똑똑하고 멋진 <strong class="text-emerald-600">‘어린이 홍보대사’</strong>로 공식 임명합니다!</p>
+                    <p class="text-right text-sm text-slate-500 font-bold mt-4">누리1반 선생님 드림 🧑‍🏫</p>
+                </div>
+
+                <!-- 퀴즈 통계 점수 표시 -->
+                <div class="flex gap-4 justify-center items-center mb-6">
+                    <div class="bg-emerald-50 px-5 py-3 rounded-xl border border-emerald-200">
+                        <span class="block text-xs text-slate-500 font-bold">정답 개수</span>
+                        <span id="score-correct" class="text-2xl font-extrabold text-emerald-600">18개</span>
+                    </div>
+                    <div class="bg-red-50 px-5 py-3 rounded-xl border border-red-200">
+                        <span class="block text-xs text-slate-500 font-bold">도전율</span>
+                        <span class="text-2xl font-extrabold text-red-500">100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 액션 버튼 그룹 -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center z-10">
+                <button onclick="restartQuiz()" class="interactive-btn w-full sm:w-auto bg-slate-500 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-xl flex items-center justify-center gap-2">
+                    <i class="fas fa-redo"></i>
+                    <span>다시 도전하기</span>
+                </button>
+                <a href="https://donggu.go.kr" target="_blank" class="interactive-btn w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-xl flex items-center justify-center gap-2">
+                    <i class="fas fa-landmark"></i>
+                    <span>대전 동구청 구경하기</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 스크립트 작성 -->
+    <script>
+        // 보강된 퀴즈 정보와 해설 메시지
+        const quizData = [
+            // 🍰 [디저트 동구 - 햄스터 모둠]
+            {
+                group: "🍰 디저트 동구 - 햄스터 모둠",
+                theme: "amber",
+                question: "📢 쌍청당 하늘만큼 카페에 가면<br>새콤달콤한 초코쿠키를 먹어야 한다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "맞아요! 쌍청당 한옥의 전통 분위기 속에서 달콤한 디저트와 맛있는 쿠키를 먹으면 기분이 최고랍니다!"
+            },
+            {
+                group: "🍰 디저트 동구 - 햄스터 모둠",
+                theme: "amber",
+                question: "📢 챔프스페이스 카페에 가면<br>예쁜 풍경을 보며 피자빵을 먹어야 한다? 맞으면 O, 틀리면 X!",
+                answer: "X",
+                desc: "삐빅 틀렸어요! 챔프스페이스 카페는 멋진 바리스타 우승자님이 계신 커피전문점으로 맛있는 '커피'와 아늑한 공간이 장점이며, 피자빵이 시그니처가 아닙니다!"
+            },
+            {
+                group: "🍰 디저트 동구 - 햄스터 모둠",
+                theme: "amber",
+                question: "📢 사잇길 카페에 가면<br>탱글탱글하고 달콤한 푸딩 파르페를 먹을 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "딩동댕! 입안에서 사르르 녹는 달콤한 푸딩 파르페가 대표적인 사잇길 카페의 최고 인기 메뉴예요!"
+            },
+            {
+                group: "🍰 디저트 동구 - 햄스터 모둠",
+                theme: "amber",
+                question: "📢 성심당 대전역점은 사람이 아주 많지만<br>빵이 정말 맛있는 곳이다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "맞습니다! 튀김소보로와 부추빵처럼 대전을 상징하는 유명하고 맛있는 빵을 사러 전국에서 사람이 모이는 곳이에요!"
+            },
+
+            // 🌿 [초록 동구(자연) - 부엉이 모둠]
+            {
+                group: "🌿 초록 동구(자연) - 부엉이 모둠",
+                theme: "emerald",
+                question: "📢 보문산에 놀러 가면<br>귀여운 무당벌레 친구랑 같이 놀 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "정답입니다! 푸른 보문산 숲길을 걸으며 예쁜 무당벌레와 풀잎 곤충 친구들을 많이 관찰할 수 있어요!"
+            },
+            {
+                group: "🌿 초록 동구(자연) - 부엉이 모둠",
+                theme: "emerald",
+                question: "📢 소제중앙문화공원에서는<br>재미있는 보물찾기를 하거나 킥보드를 탈 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "그럼요! 넓고 안전하게 탁 트인 공원에서 친구들과 함께 재미있게 뛰어놀고 킥보드도 쌩쌩 탈 수 있어요!"
+            },
+            {
+                group: "🌿 초록 동구(자연) - 부엉이 모둠",
+                theme: "emerald",
+                question: "📢 우암사적공원에 가면 훌륭하고 멋진<br>★송시열 선생님★을 볼 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "정답입니다! 조선시대의 위대한 학자이신 우암 송시열 선생님의 가르침과 아름다운 한옥 유적들이 가득한 자랑스러운 유적지예요!"
+            },
+            {
+                group: "🌿 초록 동구(자연) - 부엉이 모둠",
+                theme: "emerald",
+                question: "📢 대전문학관 옆 산책로에 가면<br>물고기 낚시 놀이를 할 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "X",
+                desc: "아니에요! 대전문학관 산책로는 고즈넉한 대나무 숲길과 예쁜 시 구절을 보며 마음을 나누는 조용한 문학의 쉼터랍니다."
+            },
+            {
+                group: "🌿 초록 동구(자연) - 부엉이 모둠",
+                theme: "emerald",
+                question: "📢 상소동 산림욕장에서는<br>놀이터도 가고 즐겁게 산책을 할 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "참 잘했어요! 이국적인 돌탑과 신나는 어린이 놀이터, 피톤치드가 뿜어 나오는 건강한 숲 산책로가 자랑거리예요!"
+            },
+
+            // 🎡 [신나는 동구(놀이/체험) - 앵무새 모둠]
+            {
+                group: "🎡 신나는 동구(놀이/체험) - 앵무새 모둠",
+                theme: "indigo",
+                question: "📢 상소동 눈썰매장 안에는<br>따뜻한 음식을 살 수 있는 ★매점★이 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "그렇죠! 신나게 얼음 썰매와 눈썰매를 타고 차가워진 손발을 녹여줄 따뜻한 어묵과 맛있는 핫도그를 파는 매점이 있어요!"
+            },
+            {
+                group: "🎡 신나는 동구(놀이/체험) - 앵무새 모둠",
+                theme: "indigo",
+                question: "📢 한밭교육박물관에 가면<br>옛날 학교 교실 모습을 직접 볼 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "딩동댕! 아주 먼 옛날 엄마 아빠, 할아버지 할머니가 다니던 나무 책상과 난로가 있는 옛날 학교 교실을 체험할 수 있답니다."
+            },
+            {
+                group: "🎡 신나는 동구(놀이/체험) - 앵무새 모둠",
+                theme: "indigo",
+                question: "📢 꿈돌이하우스에 가면<br>귀여운 꿈돌이의 다양한 물건들을 살 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "맞습니다! 대전의 귀여운 마스코트 꿈돌이 인형, 가방고리, 학용품까지 귀여운 굿즈가 가득한 신나는 곳입니다!"
+            },
+            {
+                group: "🎡 신나는 동구(놀이/체험) - 앵무새 모둠",
+                theme: "indigo",
+                question: "📢 상소동자연휴양림에 가면<br>달콤하고 따뜻한 호떡을 먹을 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "딩동댕! 휴양림 입구 근처나 상소동 명물인 달콤 바삭한 노란 호떡은 겨울철 최고의 별미 간식이랍니다!"
+            },
+            {
+                group: "🎡 신나는 동구(놀이/체험) - 앵무새 모둠",
+                theme: "indigo",
+                question: "📢 대청호 자연 생태관에 가면<br>어두운 방에서 번쩍이는 미러볼을 볼 수 있다? 맞으면 O, 틀리면 X!",
+                answer: "X",
+                desc: "아닙니다! 대청호 자연 생태관은 대청호 주변의 아름다운 물고기, 신비로운 곤충 표본과 생태 환경에 대해 공부하는 교육적인 전시관이에요!"
+            },
+
+            // 🍲 [맛있는 동구(음식) - 마리오 모둠]
+            {
+                group: "🍲 맛있는 동구(음식) - 마리오 모둠",
+                theme: "rose",
+                question: "📢 샤브쌈주머니는 야채가 많아서 몸에 좋고<br>신나게 놀 수 있는 놀이방이 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "정답입니다! 영양이 가득한 아삭아삭한 쌈 야채도 가득 먹고, 키즈 정글짐과 재미있는 미끄럼틀이 있는 놀이방에서 뛰어놀 수 있어요!"
+            },
+            {
+                group: "🍲 맛있는 동구(음식) - 마리오 모둠",
+                theme: "rose",
+                question: "📢 이바동감자탕에는 맛있는 감자탕도 있고<br>재미있는 키즈랜드가 있다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "딩동댕! 보글보글 끓는 맛있는 뚝배기 요리도 먹고, 식사 전후로 대형 키즈랜드에서 신나게 땀 흘리며 놀 수 있어 어린이들에게 인기가 많아요!"
+            },
+            {
+                group: "🍲 맛있는 동구(음식) - 마리오 모둠",
+                theme: "rose",
+                question: "📢 고담꽃대패에서는 맛있는 고기와 함께<br>노란색 바나나를 구워 먹어야 꿀맛이다? 맞으면 O, 틀리면 X!",
+                answer: "X",
+                desc: "틀렸습니다! 고담꽃대패는 얇고 둥글게 썰어낸 고소한 꽃대패 삼겹살을 먹는 곳이에요. 달콤한 바나나를 불판에 구워 먹지는 않아요!"
+            },
+            {
+                group: "🍲 맛있는 동구(음식) - 마리오 모둠",
+                theme: "rose",
+                question: "📢 등촌샤브칼국수에서는 칼국수를 다 먹은 뒤<br>맛있는 비빔밥(볶음밥)을 먹을 수 있어서 좋다? 맞으면 O, 틀리면 X!",
+                answer: "O",
+                desc: "정답! 얼큰하고 구수한 육수에 버섯, 미나리, 칼국수를 끓여 먹고 남은 국물에 완벽하게 볶아주는 볶음밥이 제일 인기가 많답니다!"
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        // 그룹별 색상 및 배경 테마 맵핑
+        const themeMap = {
+            "amber": {
+                tagClass: "bg-amber-100 text-amber-800",
+                icon: "🍰"
+            },
+            "emerald": {
+                tagClass: "bg-emerald-100 text-emerald-800",
+                icon: "🌿"
+            },
+            "indigo": {
+                tagClass: "bg-indigo-100 text-indigo-800",
+                icon: "🎡"
+            },
+            "rose": {
+                tagClass: "bg-rose-100 text-rose-800",
+                icon: "🍲"
+            }
+        };
+
+        // 소리 기능 구현 (효과음 제공)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                // 띠링~ 긍정적인 고음
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.3); // G5
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'wrong') {
+                // 삐빅- 낮은 삑소리
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+                oscillator.frequency.setValueAtTime(110, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'complete') {
+                // 따라라라딴~ 팡파레
+                oscillator.type = 'triangle';
+                const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const time = audioCtx.currentTime + idx * 0.1;
+                    oscillator.frequency.setValueAtTime(freq, time);
+                });
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.2);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 1.2);
+            }
+        }
+
+        // 퀴즈 렌더링 함수
+        function showQuestion() {
+            const currentQuiz = quizData[currentIdx];
+            
+            // 질문 & 진행상황 채우기
+            document.getElementById('question').innerHTML = currentQuiz.question;
+            document.getElementById('progress-text').innerText = `장소 탐험 ${currentIdx + 1} / ${quizData.length}`;
+            
+            // 프로그레스 바 너비 업데이트
+            const percentage = ((currentIdx + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+
+            // 모둠 태그 및 아이콘 실시간 변경
+            const tagInfo = themeMap[currentQuiz.theme];
+            const groupTag = document.getElementById('group-tag');
+            groupTag.className = `px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 animate__animated animate__pulse animate__infinite ${tagInfo.tagClass}`;
+            document.getElementById('group-icon').innerText = tagInfo.icon;
+            document.getElementById('group-name').innerText = currentQuiz.group;
+
+            // 결과 레이어 숨김 처리
+            document.getElementById('feedback-screen').classList.add('hidden');
+        }
+
+        // 정답 검사 함수
+        function checkAnswer(userChoice) {
+            const currentQuiz = quizData[currentIdx];
+            const feedbackScreen = document.getElementById('feedback-screen');
+            const feedbackEmoji = document.getElementById('feedback-emoji');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const nextBtnText = document.getElementById('next-btn-text');
+
+            // 마지막 문제일 경우 다음 버튼 텍스트 변경
+            if (currentIdx === quizData.length - 1) {
+                nextBtnText.innerText = "🏆 홍보대사 수여식 보기! 🏆";
+            } else {
+                nextBtnText.innerText = "다음 장소로 출발! ➔";
+            }
+
+            // 피드백 화면 보여주기
+            feedbackScreen.classList.remove('hidden');
+
+            if (userChoice === currentQuiz.answer) {
+                playSound('correct');
+                score++;
+                
+                // 정답 전용 스타일 적용
+                feedbackEmoji.innerText = "🎉";
+                feedbackEmoji.className = "text-8xl mb-6 animate__animated animate__bounceIn";
+                feedbackTitle.innerText = "참 잘했어요! 정답!";
+                feedbackTitle.className = "text-3xl md:text-4xl font-extrabold mb-4 text-emerald-600";
+                feedbackDesc.innerHTML = currentQuiz.desc;
+            } else {
+                playSound('wrong');
+                
+                // 오답 전용 스타일 적용
+                feedbackEmoji.innerText = "🤔";
+                feedbackEmoji.className = "text-8xl mb-6 animate__animated animate__shakeX";
+                feedbackTitle.innerText = "어라라! 다시 생각해볼까요?";
+                feedbackTitle.className = "text-3xl md:text-4xl font-extrabold mb-4 text-rose-500";
+                // 재미난 힌트 중심 오답 해설 전달
+                feedbackDesc.innerHTML = `<span class="text-rose-500 font-bold">오디오 가이드 힌트:</span><br>${currentQuiz.desc}`;
+            }
+        }
+
+        // 다음 문제 이동 함수
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                showQuestion();
+            } else {
+                // 게임 클리어 시
+                showResult();
+            }
+        }
+
+        // 최종 결과 보여주기
+        function showResult() {
+            playSound('complete');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+            
+            // 점수 판정 표시
+            document.getElementById('score-correct').innerText = `${score} / 18개`;
+        }
+
+        // 처음부터 다시 시작
+        function restartQuiz() {
+            currentIdx = 0;
+            score = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            showQuestion();
+        }
+
+        // 앱 초기 시작
+        window.onload = function() {
+            showQuestion();
+        }
+    </script>
+
+</body>
+</html>
